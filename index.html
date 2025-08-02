@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZXing 바코드 스캐너 테스트</title>
+    <script src="https://unpkg.com/@zxing/library@latest"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 20px;
+        }
+        #scanner-container {
+            margin: 20px auto;
+            width: 80%;
+            max-width: 500px;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            background-color: #f9f9f9;
+            font-size: 18px;
+        }
+        video {
+            width: 100%;
+            border: 2px solid #333;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <h1>바코드 스캐너 테스트</h1>
+    <div id="scanner-container">
+        <video id="scanner-video"></video>
+    </div>
+    <button id="start-button">스캔 시작</button>
+    <div id="result">결과: 스캔 대기 중...</div>
+
+    <script>
+        const codeReader = new ZXing.BrowserMultiFormatReader();
+        const videoElement = document.getElementById('scanner-video');
+        const resultElement = document.getElementById('result');
+        const startButton = document.getElementById('start-button');
+
+        let isScanning = false;
+
+        // 스캔 시작/중지 버튼
+        startButton.addEventListener('click', () => {
+            if (!isScanning) {
+                startScanning();
+                startButton.textContent = '스캔 중지';
+            } else {
+                stopScanning();
+                startButton.textContent = '스캔 시작';
+            }
+            isScanning = !isScanning;
+        });
+
+        // 스캔 시작 함수
+        function startScanning() {
+            codeReader.decodeFromVideoDevice(null, videoElement, (result, err) => {
+                if (result) {
+                    resultElement.textContent = `결과: ${result.text}`;
+                    console.log("바코드 데이터:", result.text);
+                }
+                if (err && !(err instanceof ZXing.NotFoundException)) {
+                    console.error("스캔 오류:", err);
+                }
+            });
+        }
+
+        // 스캔 중지 함수
+        function stopScanning() {
+            codeReader.reset();
+            resultElement.textContent = '결과: 스캔 중지됨';
+        }
+
+        // 페이지 종료 시 리소스 정리
+        window.addEventListener('beforeunload', () => {
+            if (isScanning) {
+                codeReader.reset();
+            }
+        });
+    </script>
+</body>
+</html>
